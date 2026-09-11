@@ -25,7 +25,9 @@
         <div
           class="cell"
           [class.empty]="!cell.date"
-          [class.active]="cell.active"
+          [class.active]="cell.level === 'standard'"
+          [class.active-yoga]="cell.level === 'yoga'"
+          [class.active-mixed]="cell.level === 'mixed'"
           [class.future]="cell.isFuture"
           [class.today]="cell.isToday"
           [title]="tooltip(cell)"

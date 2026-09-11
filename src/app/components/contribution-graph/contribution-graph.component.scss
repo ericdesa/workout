@@ -88,12 +88,23 @@
   border-color: var(--accent-dark);
 }
 
+.cell.active-yoga {
+  background: var(--yoga);
+  border-color: var(--yoga-dark);
+}
+
+.cell.active-mixed {
+  background: linear-gradient(to bottom right, var(--yoga) 50%, var(--accent) 50%);
+  border-color: var(--border);
+}
+
 .cell.today:not(.empty) {
   box-shadow: 0 0 0 1px #fff inset;
 }
 
-.cell.today.active {
-  background: var(--accent);
+.cell.today.active,
+.cell.today.active-yoga,
+.cell.today.active-mixed {
   border: 2px solid #fff;
   box-shadow: none;
 }

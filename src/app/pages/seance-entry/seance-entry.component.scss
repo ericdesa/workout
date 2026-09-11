@@ -157,6 +157,20 @@ textarea {
   padding: 8px 10px;
 }
 
+.duration-yoga {
+  grid-column: 2 / 4;
+  display: flex;
+  gap: 6px;
+}
+
+.duration-yoga input {
+  flex: 1;
+}
+
+.header-yoga {
+  grid-column: 2 / 4;
+}
+
 .delete-exercise {
   color: var(--danger);
   font-size: 16px;

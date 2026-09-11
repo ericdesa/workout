@@ -3,7 +3,7 @@ import { Component, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { StorageService, LastPerformance } from '../../services/storage.service';
-import { Difficulte, DIFFICULTE_LABELS, Exercise, ExerciseLog, ExerciseType, SessionLog, SetRow } from '../../models/fitness.model';
+import { Difficulte, DIFFICULTE_LABELS, Exercise, ExerciseLog, ExerciseType, SessionLog, SetRow, exerciseTypeLabel } from '../../models/fitness.model';
 
 interface ExerciseFormRow {
   exerciceId: string;
@@ -56,15 +56,25 @@ export class SeanceEntryComponent implements OnDestroy {
   perfResume(dernier: LastPerformance): string {
     const log = dernier.log;
     const sets = log.sets.filter((s) => this.setIsFilled(s));
+    const durationTxt = (s: SetRow) => {
+      const bits = [
+        s.dureeMin != null ? `${s.dureeMin} min` : null,
+        s.dureeSec != null ? `${s.dureeSec} s` : null,
+      ].filter(Boolean);
+      return bits.join(' / ');
+    };
     if (log.type === 'cardio') {
       const parts = sets.map((s) => {
         const bits = [
           s.distance != null ? `${s.distance} m` : null,
-          s.dureeMin != null ? `${s.dureeMin} min${s.dureeSec ? ' ' + s.dureeSec + ' s' : ''}` : null
+          durationTxt(s),
         ].filter(Boolean);
         return bits.join(' / ');
       });
       return parts.join(', ') || '—';
+    }
+    if (log.type === 'yoga') {
+      return sets.map(durationTxt).join(', ') || '—';
     }
     const setsTxt = sets.map((s) => `${s.kg ?? '?'}kg×${s.reps ?? '?'}`).join(', ');
     return setsTxt || '—';
@@ -74,13 +84,17 @@ export class SeanceEntryComponent implements OnDestroy {
     return s.kg !== null || s.reps !== null || s.distance !== null || s.dureeMin !== null || s.dureeSec !== null;
   }
 
+  isYoga(row: ExerciseFormRow): boolean {
+    return row.type === 'yoga';
+  }
+
   agoLabel(ago: number): string {
     if (ago === 1) return 'il y a 1 séance';
     return `il y a ${ago} séances`;
   }
 
   optionLabel(ex: Exercise): string {
-    const typeTxt = ex.type === 'musculation' ? 'Musculation' : 'Cardio';
+    const typeTxt = exerciseTypeLabel(ex.type);
     const dernier = this.lastPerf(ex);
     if (!dernier) return `${ex.nom} — ${typeTxt} — jamais fait`;
     return `${ex.nom} — ${typeTxt} — ${this.perfResume(dernier)} (${this.agoLabel(dernier.ago)})`;
@@ -146,7 +160,7 @@ export class SeanceEntryComponent implements OnDestroy {
       exerciceNom: ex.nom,
       type: ex.type,
       dernier,
-      position: dernier?.log.position ?? null,
+      position: ex.type === 'yoga' ? null : (dernier?.log.position ?? null),
       sets: [{ ...(dernierSet ?? { kg: null, reps: null, distance: null, dureeMin: null, dureeSec: null }) }],
       difficulte: dernier?.log.difficulte ?? null,
       commentaire: ''

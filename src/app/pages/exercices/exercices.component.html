@@ -1,5 +1,5 @@
 <h1>Exercices</h1>
-<p class="muted">{{ muscuCount() }} musculation · {{ cardioCount() }} cardio</p>
+<p class="muted">{{ muscuCount() }} musculation · {{ cardioCount() }} cardio · {{ yogaCount() }} yoga</p>
 
 <div class="card add-card">
   <h3>Nouvel exercice</h3>
@@ -13,6 +13,7 @@
     <select [(ngModel)]="newType">
       <option value="musculation">Musculation</option>
       <option value="cardio">Cardio</option>
+      <option value="yoga">Yoga</option>
     </select>
     <button
       type="button"
@@ -46,6 +47,7 @@
             <select [(ngModel)]="editing()!.type">
               <option value="musculation">Musculation</option>
               <option value="cardio">Cardio</option>
+              <option value="yoga">Yoga</option>
             </select>
             <div class="row-actions">
               <button

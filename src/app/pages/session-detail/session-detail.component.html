@@ -33,18 +33,20 @@
         </div>
       </div>
 
-      <div class="position-row">
-        <label for="pos-{{ ex.exerciceId }}">Position appareil</label>
-        <input
-          id="pos-{{ ex.exerciceId }}"
-          type="number"
-          inputmode="numeric"
-          min="0"
-          [(ngModel)]="ex.position"
-          (ngModelChange)="scheduleAutoSave()"
-          placeholder="–"
-        />
-      </div>
+      @if (ex.type !== "yoga") {
+        <div class="position-row">
+          <label for="pos-{{ ex.exerciceId }}">Position appareil</label>
+          <input
+            id="pos-{{ ex.exerciceId }}"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            [(ngModel)]="ex.position"
+            (ngModelChange)="scheduleAutoSave()"
+            placeholder="–"
+          />
+        </div>
+      }
 
       @if (dernierePerf(ex); as dernier) {
         <p class="last-time">
@@ -59,11 +61,14 @@
           @if (ex.type === "musculation") {
             <span>Kg</span>
             <span>Reps</span>
-          } @else {
+            <span></span>
+          } @else if (ex.type === "cardio") {
             <span>Distance</span>
             <span>Durée</span>
+            <span></span>
+          } @else if (ex.type === "yoga") {
+            <span class="header-yoga">Durée</span>
           }
-          <span></span>
         </div>
         @for (set of ex.sets; track $index; let si = $index) {
           <div class="sets-row">
@@ -84,7 +89,7 @@
                 (ngModelChange)="scheduleAutoSave()"
                 placeholder="reps"
               />
-            } @else {
+            } @else if (ex.type === "cardio") {
               <input
                 type="number"
                 inputmode="decimal"
@@ -113,6 +118,28 @@
                   placeholder="s"
                 />
               </div>
+            } @else {
+              <div class="duration-inputs duration-yoga">
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="59"
+                  [(ngModel)]="set.dureeMin"
+                  (ngModelChange)="scheduleAutoSave()"
+                  placeholder="min"
+                />
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="59"
+                  [(ngModel)]="set.dureeSec"
+                  (ngModelChange)="scheduleAutoSave()"
+                  placeholder="s"
+                />
+              </div>
+              <span></span>
             }
             <button
               type="button"
@@ -171,9 +198,7 @@
         <select [(ngModel)]="selectedToAdd">
           @for (ex of availableExercises(); track ex.id) {
             <option [ngValue]="ex.id">
-              {{ ex.nom }} ({{
-                ex.type === "musculation" ? "Musculation" : "Cardio"
-              }})
+              {{ ex.nom }} ({{ typeLabel(ex.type) }})
             </option>
           }
         </select>

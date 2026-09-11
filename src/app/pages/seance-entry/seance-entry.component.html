@@ -33,18 +33,20 @@
       </button>
     </div>
 
-    <div class="position-row">
-      <label for="pos-{{ row.exerciceId }}">Position appareil</label>
-      <input
-        id="pos-{{ row.exerciceId }}"
-        type="number"
-        inputmode="numeric"
-        min="0"
-        [(ngModel)]="row.position"
-        (ngModelChange)="scheduleAutoSave()"
-        placeholder="–"
-      />
-    </div>
+    @if (row.type !== "yoga") {
+      <div class="position-row">
+        <label for="pos-{{ row.exerciceId }}">Position appareil</label>
+        <input
+          id="pos-{{ row.exerciceId }}"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          [(ngModel)]="row.position"
+          (ngModelChange)="scheduleAutoSave()"
+          placeholder="–"
+        />
+      </div>
+    }
 
     @if (row.dernier) {
       <p class="last-time">
@@ -59,11 +61,14 @@
         @if (row.type === "musculation") {
           <span>Kg</span>
           <span>Reps</span>
-        } @else {
+          <span></span>
+        } @else if (row.type === "cardio") {
           <span>Distance</span>
           <span>Durée</span>
+          <span></span>
+        } @else if (row.type === "yoga") {
+          <span class="header-yoga">Durée</span>
         }
-        <span></span>
       </div>
       @for (set of row.sets; track $index; let si = $index) {
         <div class="sets-row">
@@ -86,7 +91,7 @@
               (ngModelChange)="scheduleAutoSave()"
               placeholder="reps"
             />
-          } @else {
+          } @else if (row.type === "cardio") {
             <input
               type="number"
               inputmode="decimal"
@@ -96,6 +101,27 @@
               placeholder="m"
             />
             <div class="duration-inputs">
+              <input
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="59"
+                [(ngModel)]="set.dureeMin"
+                (ngModelChange)="scheduleAutoSave()"
+                placeholder="min"
+              />
+              <input
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="59"
+                [(ngModel)]="set.dureeSec"
+                (ngModelChange)="scheduleAutoSave()"
+                placeholder="s"
+              />
+            </div>
+          } @else {
+            <div class="duration-inputs duration-yoga">
               <input
                 type="number"
                 inputmode="numeric"

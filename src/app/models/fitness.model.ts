@@ -1,4 +1,12 @@
-export type ExerciseType = 'musculation' | 'cardio';
+export type ExerciseType = 'musculation' | 'cardio' | 'yoga';
+
+export function exerciseTypeLabel(type: ExerciseType): string {
+  switch (type) {
+    case 'musculation': return 'Musculation';
+    case 'cardio': return 'Cardio';
+    case 'yoga': return 'Yoga';
+  }
+}
 
 export interface Exercise {
   id: string;
@@ -19,8 +27,8 @@ export interface SetRow {
   kg: number | null; // musculation : charge (kg)
   reps: number | null; // musculation : répétitions
   distance: number | null; // cardio : mètres
-  dureeMin: number | null; // cardio : minutes
-  dureeSec: number | null; // cardio : secondes
+  dureeMin: number | null; // cardio/yoga : minutes
+  dureeSec: number | null; // cardio/yoga : secondes
 }
 
 export interface ExerciseLog {

@@ -24,6 +24,7 @@ export class ExercicesComponent {
 
   readonly muscuCount = computed(() => this.exercices().filter((e) => e.type === 'musculation').length);
   readonly cardioCount = computed(() => this.exercices().filter((e) => e.type === 'cardio').length);
+  readonly yogaCount = computed(() => this.exercices().filter((e) => e.type === 'yoga').length);
 
   readonly derniersIndicateurs = computed(() => {
     const sessions = this.storage.sessions().slice(0, 5);

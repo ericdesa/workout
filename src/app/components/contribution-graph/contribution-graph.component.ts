@@ -1,9 +1,12 @@
 import { Component, Input, OnChanges } from '@angular/core';
+import { ExerciseType } from '../../models/fitness.model';
+
+type CellLevel = 'none' | 'standard' | 'yoga' | 'mixed';
 
 interface DayCell {
   date: Date | null;
   iso: string | null;
-  active: boolean;
+  level: CellLevel;
   isFuture: boolean;
   isToday: boolean;
 }
@@ -24,7 +27,7 @@ const JOURS_COURT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
   styleUrl: './contribution-graph.component.scss'
 })
 export class ContributionGraphComponent implements OnChanges {
-  @Input() activeDates: Set<string> = new Set();
+  @Input() datesByType: Map<string, ExerciseType[]> = new Map();
 
   days: DayCell[] = [];
   monthLabels: MonthLabel[] = [];
@@ -55,6 +58,15 @@ export class ContributionGraphComponent implements OnChanges {
     return `${y}-${m}-${day}`;
   }
 
+  private levelFor(types: ExerciseType[] | undefined, isFuture: boolean): CellLevel {
+    if (isFuture || !types || types.length === 0) return 'none';
+    const hasYoga = types.includes('yoga');
+    const hasStandard = types.some((t) => t === 'musculation' || t === 'cardio');
+    if (hasYoga && hasStandard) return 'mixed';
+    if (hasYoga) return 'yoga';
+    return 'standard';
+  }
+
   private build(): void {
     const start = new Date(this.endMonth);
     start.setMonth(start.getMonth() - 5);
@@ -65,7 +77,7 @@ export class ContributionGraphComponent implements OnChanges {
 
     const cells: DayCell[] = [];
     for (let i = 0; i < paddingDays; i++) {
-      cells.push({ date: null, iso: null, active: false, isFuture: false, isToday: false });
+      cells.push({ date: null, iso: null, level: 'none', isFuture: false, isToday: false });
     }
 
     let count = 0;
@@ -73,12 +85,12 @@ export class ContributionGraphComponent implements OnChanges {
     while (cursor <= lastOfEnd) {
       const iso = this.toIso(cursor);
       const isFuture = cursor.getTime() > this.today.getTime();
-      const active = !isFuture && this.activeDates.has(iso);
-      if (active) count++;
+      const level = this.levelFor(this.datesByType.get(iso), isFuture);
+      if (level !== 'none') count++;
       cells.push({
         date: new Date(cursor),
         iso,
-        active,
+        level,
         isFuture,
         isToday: cursor.getTime() === this.today.getTime()
       });
@@ -111,6 +123,11 @@ export class ContributionGraphComponent implements OnChanges {
   tooltip(cell: DayCell): string {
     if (!cell.date) return '';
     const d = cell.date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
-    return cell.active ? `${d} — séance ✅` : `${d} — pas de séance`;
+    switch (cell.level) {
+      case 'standard': return `${d} — séance 💪`;
+      case 'yoga': return `${d} — yoga 🧘`;
+      case 'mixed': return `${d} — musculation/cardio + yoga`;
+      default: return `${d} — pas de séance`;
+    }
   }
 }

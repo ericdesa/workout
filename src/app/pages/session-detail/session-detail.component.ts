@@ -8,8 +8,10 @@ import {
   Difficulte,
   ExerciseLog,
   Exercise,
+  ExerciseType,
   SessionLog,
   SetRow,
+  exerciseTypeLabel,
 } from '../../models/fitness.model';
 
 @Component({
@@ -134,15 +136,25 @@ export class SessionDetailComponent implements OnDestroy {
   perfResume(dernier: LastPerformance): string {
     const log = dernier.log;
     const sets = log.sets.filter((s) => this.setIsFilled(s));
+    const durationTxt = (s: SetRow) => {
+      const bits = [
+        s.dureeMin != null ? `${s.dureeMin} min` : null,
+        s.dureeSec != null ? `${s.dureeSec} s` : null,
+      ].filter(Boolean);
+      return bits.join(' / ');
+    };
     if (log.type === 'cardio') {
       const parts = sets.map((s) => {
         const bits = [
           s.distance != null ? `${s.distance} m` : null,
-          s.dureeMin != null ? `${s.dureeMin} min${s.dureeSec ? ' ' + s.dureeSec + ' s' : ''}` : null,
+          durationTxt(s),
         ].filter(Boolean);
         return bits.join(' / ');
       });
       return parts.join(', ') || '—';
+    }
+    if (log.type === 'yoga') {
+      return sets.map(durationTxt).join(', ') || '—';
     }
     const setsTxt = sets.map((s) => `${s.kg ?? '?'}kg×${s.reps ?? '?'}`).join(', ');
     return setsTxt || '—';
@@ -181,6 +193,10 @@ export class SessionDetailComponent implements OnDestroy {
     return [...list].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
   }
 
+  typeLabel(type: ExerciseType): string {
+    return exerciseTypeLabel(type);
+  }
+
   toggleAddExercise(): void {
     this.showAddExercise = !this.showAddExercise;
     if (this.showAddExercise) {
@@ -206,7 +222,7 @@ export class SessionDetailComponent implements OnDestroy {
       exerciceId: ex.id,
       exerciceNom: ex.nom,
       type: ex.type,
-      position: dernier?.log.position ?? null,
+      position: ex.type === 'yoga' ? null : (dernier?.log.position ?? null),
       sets: [
         dernierSet
           ? { ...dernierSet }

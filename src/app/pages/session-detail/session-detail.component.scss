@@ -236,3 +236,18 @@ textarea {
   width: 100%;
   min-width: 0;
 }
+
+.duration-yoga {
+  grid-column: 2 / 4;
+  display: flex;
+  gap: 6px;
+}
+
+.duration-yoga input {
+  flex: 1;
+  min-width: 0;
+}
+
+.header-yoga {
+  grid-column: 2 / 4;
+}

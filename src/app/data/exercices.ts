@@ -18,4 +18,6 @@ export const EXERCICES_INITIAUX: Exercise[] = [
   { id: 'leg-extension', nom: 'Leg extension', type: 'musculation' },
   { id: 'shoulder-press', nom: 'Shoulder press', type: 'musculation' },
   { id: 'marche', nom: 'Marche', type: 'cardio' },
+  { id: 'yoga', nom: 'Yoga', type: 'yoga' },
+  { id: 'prenatal-yoga', nom: 'Yoga prénatal', type: 'yoga' },
 ];

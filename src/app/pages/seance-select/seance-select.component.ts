@@ -2,6 +2,7 @@ import { Component, computed } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { StorageService } from '../../services/storage.service';
 import { ContributionGraphComponent } from '../../components/contribution-graph/contribution-graph.component';
+import { ExerciseType } from '../../models/fitness.model';
 
 @Component({
   selector: 'app-seance-select',
@@ -13,9 +14,16 @@ import { ContributionGraphComponent } from '../../components/contribution-graph/
 export class SeanceSelectComponent {
   readonly sessions = computed(() => this.storage.sessions());
 
-  readonly activeDates = computed(
-    () => new Set(this.sessions().map((s) => s.date)),
-  );
+  readonly datesByType = computed(() => {
+    const map = new Map<string, ExerciseType[]>();
+    for (const s of this.sessions()) {
+      map.set(
+        s.date,
+        [...new Set(s.exercices.map((e) => e.type))],
+      );
+    }
+    return map;
+  });
 
   constructor(
     private storage: StorageService,
