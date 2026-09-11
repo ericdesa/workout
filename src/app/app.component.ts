@@ -66,6 +66,14 @@ export class AppComponent {
     });
   }
 
+  openDatePicker(input: HTMLInputElement): void {
+    try {
+      input.showPicker();
+    } catch {
+      input.click();
+    }
+  }
+
   changeDate(value: string): void {
     this.sessionContext.changeDate(value);
   }

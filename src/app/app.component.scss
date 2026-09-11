@@ -17,6 +17,7 @@
 }
 
 .session-title {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -27,21 +28,24 @@
 .session-title .title {
   font-weight: 700;
   font-size: 15px;
+  pointer-events: none;
 }
 
 .session-title .subtitle {
   font-size: 11px;
   color: var(--text-muted);
   text-transform: capitalize;
+  pointer-events: none;
 }
 
 .session-title input[type="date"] {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  pointer-events: none;
   border: none;
+  cursor: pointer;
 }
 
 .page-title {

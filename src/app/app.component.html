@@ -18,7 +18,7 @@
 
     <div class="center">
       @if (isSessionDetail()) {
-        <div class="session-title" (click)="datePicker.showPicker()">
+        <div class="session-title" (click)="openDatePicker(datePicker)">
           <span class="title">Séance</span>
           @if (sessionContext.date(); as d) {
             <span class="subtitle">{{ dateLongue(d) }}</span>
