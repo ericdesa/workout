@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, HostListener, Input, OnChanges, OnInit } from '@angular/core';
 import { ExerciseType } from '../../models/fitness.model';
 
 type CellLevel = 'none' | 'standard' | 'yoga' | 'mixed';
@@ -26,7 +26,7 @@ const JOURS_COURT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
   templateUrl: './contribution-graph.component.html',
   styleUrl: './contribution-graph.component.scss'
 })
-export class ContributionGraphComponent implements OnChanges {
+export class ContributionGraphComponent implements OnChanges, OnInit {
   @Input() datesByType: Map<string, ExerciseType[]> = new Map();
 
   days: DayCell[] = [];
@@ -35,9 +35,19 @@ export class ContributionGraphComponent implements OnChanges {
   readonly jours = JOURS_COURT;
   total = 0;
   intervalLabel = '';
+  monthsVisible = 6;
 
   private endMonth = new Date();
   private today: Date = new Date();
+
+  ngOnInit(): void {
+    this.updateMonthsVisible();
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.updateMonthsVisible();
+  }
 
   ngOnChanges(): void {
     this.today = new Date();
@@ -46,8 +56,20 @@ export class ContributionGraphComponent implements OnChanges {
     this.build();
   }
 
-  naviguer(delta: number): void {
-    this.endMonth.setMonth(this.endMonth.getMonth() + delta);
+  private updateMonthsVisible(): void {
+    const w = Math.min(window.innerWidth, 960);
+    const m = Math.round(w * 0.01311475 - 1.43);
+    this.monthsVisible = Math.min(24, Math.max(3, m));
+    this.build();
+  }
+
+  precedent(): void {
+    this.endMonth.setMonth(this.endMonth.getMonth() - this.monthsVisible);
+    this.build();
+  }
+
+  suivant(): void {
+    this.endMonth.setMonth(this.endMonth.getMonth() + this.monthsVisible);
     this.build();
   }
 
@@ -68,8 +90,9 @@ export class ContributionGraphComponent implements OnChanges {
   }
 
   private build(): void {
+    const n = this.monthsVisible;
     const start = new Date(this.endMonth);
-    start.setMonth(start.getMonth() - 5);
+    start.setMonth(start.getMonth() - (n - 1));
     start.setDate(1);
 
     const paddingDays = (start.getDay() + 6) % 7; // 0 = lundi
@@ -104,7 +127,7 @@ export class ContributionGraphComponent implements OnChanges {
     const labels: MonthLabel[] = [];
     let m = start.getMonth();
     let year = start.getFullYear();
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < n; i++) {
       const firstOfMonth = new Date(year, m, 1);
       const idx = paddingDays + Math.round((firstOfMonth.getTime() - start.getTime()) / 86400000);
       labels.push({ name: MOIS_COURT[m], col: Math.floor(idx / 7) + 1 });

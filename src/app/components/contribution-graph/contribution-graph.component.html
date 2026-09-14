@@ -1,8 +1,8 @@
 <div class="graph-wrap">
   <div class="graph-toolbar">
-    <button type="button" class="icon-btn" (click)="naviguer(-6)" aria-label="Mois précédents">‹</button>
+    <button type="button" class="icon-btn" (click)="precedent()" aria-label="Mois précédents">‹</button>
     <strong class="interval">{{ intervalLabel }}</strong>
-    <button type="button" class="icon-btn" (click)="naviguer(6)" aria-label="Mois suivants">›</button>
+    <button type="button" class="icon-btn" (click)="suivant()" aria-label="Mois suivants">›</button>
   </div>
 
   <div class="graph" [style.gridTemplateColumns]="'repeat(' + totalCols + ', 11px)'">
