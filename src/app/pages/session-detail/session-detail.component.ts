@@ -123,6 +123,10 @@ export class SessionDetailComponent implements OnDestroy {
     return this.storage.getLastPerformance(ex.exerciceId, this.session?.id, this.session?.date);
   }
 
+  commentairePrecedent(ex: ExerciseLog): string {
+    return this.dernierePerf(ex)?.log.commentaire?.trim() ?? '';
+  }
+
   setIsFilled(s: SetRow): boolean {
     return (
       s.kg !== null ||

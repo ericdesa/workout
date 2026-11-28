@@ -53,6 +53,9 @@
           🕓 Dernière perf : {{ perfResume(dernier) }}
           <span class="ago-pill">{{ agoLabel(dernier.ago) }}</span>
         </p>
+        @if (commentairePrecedent(ex)) {
+          <p class="last-comment">💬 Commentaire précédent : {{ commentairePrecedent(ex) }}</p>
+        }
       }
 
       <div class="sets-table">

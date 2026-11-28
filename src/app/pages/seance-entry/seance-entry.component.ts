@@ -88,6 +88,10 @@ export class SeanceEntryComponent implements OnDestroy {
     return row.type === 'yoga';
   }
 
+  commentairePrecedent(row: ExerciseFormRow): string {
+    return row.dernier?.log.commentaire?.trim() ?? '';
+  }
+
   agoLabel(ago: number): string {
     if (ago === 1) return 'il y a 1 séance';
     return `il y a ${ago} séances`;
