@@ -64,9 +64,10 @@
             </div>
           </div>
         } @else {
-          <span class="ex-main">
+          <a class="ex-main ex-link" [routerLink]="['/exercice', ex.id]" title="Voir l'historique de cet exercice">
             <span class="ex-nom">{{ ex.nom }}</span>
-          </span>
+            <span class="detail-arrow">›</span>
+          </a>
           <span class="recent" [title]="derniersIndicateurs()[ex.id].dates">
             {{ derniersIndicateurs()[ex.id].emojis }}
           </span>

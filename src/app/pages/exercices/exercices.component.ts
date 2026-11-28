@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { StorageService } from '../../services/storage.service';
 import { Exercise, ExerciseType } from '../../models/fitness.model';
 
@@ -12,7 +13,7 @@ interface EditingRow {
 @Component({
   selector: 'app-exercices',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './exercices.component.html',
   styleUrl: './exercices.component.scss'
 })

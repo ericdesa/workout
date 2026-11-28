@@ -53,11 +53,30 @@
   min-width: 0;
 }
 
+.ex-link {
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin-left: -6px;
+}
+
+.ex-link:hover,
+.ex-link:focus-visible {
+  background: var(--surface-2);
+  outline: none;
+}
+
 .ex-nom {
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.detail-arrow {
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
 }
 
 .recent {
