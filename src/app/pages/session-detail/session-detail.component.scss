@@ -37,6 +37,17 @@
   flex: 1;
 }
 
+.exercise-link {
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.exercise-link:hover,
+.exercise-link:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
 .exercise-head-right {
   display: flex;
   align-items: center;

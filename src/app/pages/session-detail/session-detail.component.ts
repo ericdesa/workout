@@ -1,6 +1,6 @@
 import { Component, OnDestroy, effect, untracked, EffectRef, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StorageService, LastPerformance } from '../../services/storage.service';
 import { SessionContextService } from '../../services/session-context.service';
 import {
@@ -17,7 +17,7 @@ import {
 @Component({
   selector: 'app-session-detail',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './session-detail.component.html',
   styleUrl: './session-detail.component.scss',
 })

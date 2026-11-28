@@ -20,7 +20,16 @@
   @for (ex of s.exercices; track ex.exerciceId; let ri = $index) {
     <div class="card exercise-card" [class.exercise-done]="isDone(ex)">
       <div class="exercise-head">
-        <h2>{{ ex.exerciceNom }}</h2>
+        <h2>
+          <a
+            class="exercise-link"
+            [routerLink]="['/exercice', ex.exerciceId]"
+            [queryParams]="{ from: '/session/' + s.id }"
+            title="Voir l'historique de cet exercice"
+          >
+            {{ ex.exerciceNom }}
+          </a>
+        </h2>
         <div class="exercise-head-right">
           <button
             type="button"
