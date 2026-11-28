@@ -27,6 +27,11 @@ export const routes: Routes = [
     canMatch: [authGuard]
   },
   {
+    path: 'exercice/:id',
+    loadComponent: () => import('./pages/exercice-detail/exercice-detail.component').then((m) => m.ExerciceDetailComponent),
+    canMatch: [authGuard]
+  },
+  {
     path: 'reglages',
     loadComponent: () => import('./pages/reglages/reglages.component').then((m) => m.ReglagesComponent),
     canMatch: [authGuard]

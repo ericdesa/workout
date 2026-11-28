@@ -1,0 +1,58 @@
+<div class="page-header">
+  <a [routerLink]="backUrl" class="back">{{ backLabel }}</a>
+  @if (exercice(); as ex) {
+    <h1>{{ ex.nom }}</h1>
+    <p class="muted">
+      {{ typeLabel(ex.type) }} · {{ realisations().length }} séance(s)
+    </p>
+  } @else {
+    <h1>Exercice introuvable</h1>
+  }
+</div>
+
+@if (exercice()) {
+  <div class="card">
+    <h3>Historique</h3>
+    <app-contribution-graph [datesByType]="datesByType()" />
+  </div>
+
+  <div class="card">
+    <h3>Détail des exercices réalisés</h3>
+
+    @if (!realisations().length) {
+      <p class="empty-state">Aucune séance enregistrée pour cet exercice.</p>
+    }
+
+    @for (r of realisations(); track r.sessionId) {
+      <a class="realisation" [routerLink]="['/session', r.sessionId]">
+        <div class="realisation-head">
+          <strong>{{ r.date | date: "EEEE d MMMM y" : "" : "fr-FR" }}</strong>
+          @if (r.log.difficulte) {
+            <span [class]="'pill pill-' + r.log.difficulte">
+              {{ difficulteLabel(r.log.difficulte) }}
+            </span>
+          }
+        </div>
+
+        @if (r.log.position !== null) {
+          <p class="meta">Position appareil : {{ r.log.position }}</p>
+        }
+
+        <div class="sets">
+          @for (set of r.log.sets; track $index; let i = $index) {
+            <span class="set-chip">
+              <span class="set-num">{{ i + 1 }}</span>
+              {{ formatSet(set, r.log.type) }}
+            </span>
+          } @empty {
+            <span class="muted">Aucune série renseignée</span>
+          }
+        </div>
+
+        @if (r.log.commentaire) {
+          <p class="comment">💬 {{ r.log.commentaire }}</p>
+        }
+      </a>
+    }
+  </div>
+}
