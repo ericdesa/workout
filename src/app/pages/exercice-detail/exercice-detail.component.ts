@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ContributionGraphComponent } from '../../components/contribution-graph/contribution-graph.component';
+import { BodyMapComponent } from '../../components/body-map/body-map.component';
 import {
   DIFFICULTE_LABELS,
   Difficulte,
@@ -9,6 +10,8 @@ import {
   ExerciseType,
   SessionLog,
   SetRow,
+  Zone,
+  ZONE_LABELS,
   exerciseTypeLabel,
 } from '../../models/fitness.model';
 import { StorageService } from '../../services/storage.service';
@@ -22,7 +25,7 @@ interface Realisation {
 @Component({
   selector: 'app-exercice-detail',
   standalone: true,
-  imports: [DatePipe, RouterLink, ContributionGraphComponent],
+  imports: [DatePipe, RouterLink, ContributionGraphComponent, BodyMapComponent],
   templateUrl: './exercice-detail.component.html',
   styleUrl: './exercice-detail.component.scss',
 })
@@ -75,6 +78,10 @@ export class ExerciceDetailComponent {
 
   difficulteLabel(difficulte: Difficulte): string {
     return DIFFICULTE_LABELS[difficulte];
+  }
+
+  zoneLabel(zone: Zone): string {
+    return ZONE_LABELS[zone];
   }
 
   formatSet(set: SetRow, type: ExerciseType): string {

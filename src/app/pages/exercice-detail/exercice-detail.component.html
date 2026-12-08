@@ -10,7 +10,19 @@
   }
 </div>
 
-@if (exercice()) {
+@if (exercice(); as ex) {
+  @if (ex.zones.length) {
+    <div class="card">
+      <h3>Zones ciblées</h3>
+      <app-body-map [zones]="ex.zones" />
+      <div class="zone-chips">
+        @for (z of ex.zones; track z) {
+          <span class="zone-chip">{{ zoneLabel(z) }}</span>
+        }
+      </div>
+    </div>
+  }
+
   <div class="card">
     <h3>Historique</h3>
     <app-contribution-graph [datesByType]="datesByType()" />
