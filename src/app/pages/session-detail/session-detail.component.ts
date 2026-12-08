@@ -43,6 +43,10 @@ export class SessionDetailComponent implements OnDestroy {
   saveStatus: 'idle' | 'saving' | 'saved' | 'error' = 'idle';
   saveError = '';
   hasChanges = false;
+  /** Exercice vers lequel défiler (via ?focus=...). */
+  exerciceCible: string | null = null;
+  private readonly focusId: string | null;
+  private focusTimer: ReturnType<typeof setTimeout> | null = null;
   private autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
   readonly difficulteOptions: { value: Difficulte; label: string }[] = (
     Object.keys(DIFFICULTE_LABELS) as Difficulte[]
@@ -56,6 +60,7 @@ export class SessionDetailComponent implements OnDestroy {
     private cdr: ChangeDetectorRef,
   ) {
     const id = this.route.snapshot.paramMap.get('id')!;
+    this.focusId = this.route.snapshot.queryParamMap.get('focus');
     this.lookUpEffect = effect(() => {
       if (this.initialized) return;
       const loaded = this.storage.sessionsLoaded();
@@ -83,6 +88,7 @@ export class SessionDetailComponent implements OnDestroy {
           });
           this.sessionContext.setDate(session.date);
           this.updateExerciceCount();
+          this.ciblerExercice();
         });
       } else {
         this.initialized = true;
@@ -96,6 +102,7 @@ export class SessionDetailComponent implements OnDestroy {
   ngOnDestroy(): void {
     this.lookUpEffect.destroy();
     if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
+    if (this.focusTimer) clearTimeout(this.focusTimer);
     this.sessionContext.clear();
   }
 
@@ -112,6 +119,26 @@ export class SessionDetailComponent implements OnDestroy {
       ? this.session.exercices.filter((ex) => this.isDone(ex)).length
       : null;
     this.sessionContext.setExerciceCount(count);
+  }
+
+  /** Fait défiler la page jusqu'à l'exercice demandé et le met en évidence. */
+  private ciblerExercice(): void {
+    const id = this.focusId;
+    if (!id || !this.session?.exercices.some((e) => e.exerciceId === id)) return;
+
+    this.exerciceCible = id;
+    this.cdr.detectChanges();
+
+    requestAnimationFrame(() => {
+      document
+        .getElementById(`exercice-${id}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    this.focusTimer = setTimeout(() => {
+      this.exerciceCible = null;
+      this.cdr.detectChanges();
+    }, 2400);
   }
 
   private async performAutoSave(): Promise<void> {

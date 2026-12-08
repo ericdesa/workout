@@ -18,7 +18,15 @@
 
 .exercise-card {
   padding: 14px 16px;
-  transition: border-color 0.2s;
+  scroll-margin-top: 80px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.exercise-target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .zones-card {

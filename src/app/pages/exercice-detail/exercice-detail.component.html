@@ -1,5 +1,10 @@
 <div class="page-header">
-  <a [routerLink]="backUrl" class="back">{{ backLabel }}</a>
+  <a
+    [routerLink]="backUrl"
+    [queryParams]="backQueryParams"
+    class="back"
+    >{{ backLabel }}</a
+  >
   @if (exercice(); as ex) {
     <h1>{{ ex.nom }}</h1>
     <p class="muted">
@@ -36,7 +41,11 @@
     }
 
     @for (r of realisations(); track r.sessionId) {
-      <a class="realisation" [routerLink]="['/session', r.sessionId]">
+      <a
+        class="realisation"
+        [routerLink]="['/session', r.sessionId]"
+        [queryParams]="{ focus: exerciceId }"
+      >
         <div class="realisation-head">
           <strong>{{ r.date | date: "EEEE d MMMM y" : "" : "fr-FR" }}</strong>
           @if (r.log.difficulte) {

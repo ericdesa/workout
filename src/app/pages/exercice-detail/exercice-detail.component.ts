@@ -32,11 +32,13 @@ interface Realisation {
 export class ExerciceDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly storage = inject(StorageService);
-  private readonly exerciceId = this.route.snapshot.paramMap.get('id')!;
-
   private readonly from = this.route.snapshot.queryParamMap.get('from');
+  readonly exerciceId = this.route.snapshot.paramMap.get('id')!;
   readonly backUrl =
     this.from && /^\/session\/[^/]+$/.test(this.from) ? this.from : '/reglages';
+  readonly backQueryParams = this.backUrl.startsWith('/session/')
+    ? { focus: this.exerciceId }
+    : undefined;
   readonly backLabel =
     this.backUrl === '/reglages' ? '← Réglages' : '← Retour à la séance';
 
