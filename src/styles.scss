@@ -166,6 +166,18 @@ input:focus, select:focus, textarea:focus {
   );
 }
 
+.detail-arrow {
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+a:hover > .detail-arrow,
+a:focus-visible > .detail-arrow {
+  color: var(--accent);
+}
+
 .muted { color: var(--text-muted); font-size: 13px; }
 
 .empty-state {

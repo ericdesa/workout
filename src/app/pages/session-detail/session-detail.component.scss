@@ -54,6 +54,9 @@
 }
 
 .exercise-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   text-decoration: none;
   border-radius: 6px;
 }
