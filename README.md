@@ -39,3 +39,10 @@ garder une copie (par email à toi-même, iCloud/Drive, etc.), et
 
 Le programme (séances A/B/C, exercices, séries/reps/repos) est défini dans
 `src/app/data/program.ts`. Modifie ce fichier si ton programme évolue.
+
+## Crédits
+
+Les silhouettes anatomiques du body map proviennent de
+[react-muscle-highlighter](https://github.com/soroojshehryar/react-muscle-highlighter)
+(licence MIT). Voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), également
+servi avec l'application sur `/third-party-notices.txt`.
