@@ -37,6 +37,29 @@
   margin-top: 6px;
 }
 
+.zones-card {
+  padding: 12px 16px;
+}
+
+.zones-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.zones-head h3 {
+  margin: 0;
+}
+
+.zones-period {
+  padding: 6px 8px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
 .session-item {
   display: flex;
   align-items: center;
