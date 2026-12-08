@@ -1,0 +1,57 @@
+.body-map {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 4px 0 14px;
+}
+
+.body-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  flex: 1 1 0;
+  max-width: 220px;
+}
+
+.body-view svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  overflow: visible;
+}
+
+.body-view figcaption {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.silhouette {
+  fill: #20242c;
+  stroke: #333947;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.muscle {
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  transition:
+    fill 0.25s ease,
+    stroke 0.25s ease;
+}
+
+@media (max-width: 480px) {
+  .body-map {
+    gap: 8px;
+  }
+
+  .body-view svg {
+    max-height: 300px;
+  }
+}

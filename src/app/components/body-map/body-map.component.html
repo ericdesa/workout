@@ -1,0 +1,41 @@
+<div class="body-map">
+  <figure class="body-view">
+    <svg
+      viewBox="0 0 724 1448"
+      preserveAspectRatio="xMidYMid meet"
+      role="img"
+      aria-label="Zones travaillées, face avant"
+    >
+      <path class="silhouette" [attr.d]="contourAvant" />
+      @for (p of avant(); track $index) {
+        <path
+          class="muscle"
+          [attr.d]="p.d"
+          [attr.fill]="p.fill"
+          [attr.stroke]="p.stroke"
+        />
+      }
+    </svg>
+    <figcaption>Face avant</figcaption>
+  </figure>
+
+  <figure class="body-view">
+    <svg
+      viewBox="724 0 724 1448"
+      preserveAspectRatio="xMidYMid meet"
+      role="img"
+      aria-label="Zones travaillées, face arrière"
+    >
+      <path class="silhouette" [attr.d]="contourArriere" />
+      @for (p of arriere(); track $index) {
+        <path
+          class="muscle"
+          [attr.d]="p.d"
+          [attr.fill]="p.fill"
+          [attr.stroke]="p.stroke"
+        />
+      }
+    </svg>
+    <figcaption>Face arrière</figcaption>
+  </figure>
+</div>
