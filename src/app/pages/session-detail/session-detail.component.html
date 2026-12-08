@@ -17,6 +17,46 @@
     </div>
   }
 
+  @if (aDesExercicesFaits()) {
+    <div class="card zones-card">
+      <h3>Zones travaillées</h3>
+      @if (zonesTravaillees().length) {
+        <app-body-map
+          [zones]="zonesTravaillees()"
+          [intensities]="intensitesZones()"
+        />
+        <div
+          class="zone-scale"
+          title="Couleur relative à la somme des poids soulevés (répétitions × charge) par zone."
+        >
+          <span class="scale-label">Léger</span>
+          <span class="scale-bar"></span>
+          <span class="scale-label">
+            Lourd
+            @if (volumeMaxSeance(); as max) {
+              · {{ formatVolume(max) }} kg
+            }
+          </span>
+        </div>
+        <div class="zone-chips">
+          @for (z of zonesTravaillees(); track z) {
+            <span class="zone-chip">
+              {{ zoneLabel(z) }}
+              @if (volumeZone(z); as kg) {
+                <span class="zone-kg">{{ formatVolume(kg) }} kg</span>
+              }
+            </span>
+          }
+        </div>
+      } @else {
+        <p class="muted">
+          Renseigne les zones des exercices dans
+          <a routerLink="/reglages">Réglages → Exercices</a>.
+        </p>
+      }
+    </div>
+  }
+
   @for (ex of s.exercices; track ex.exerciceId; let ri = $index) {
     <div class="card exercise-card" [class.exercise-done]="isDone(ex)">
       <div class="exercise-head">

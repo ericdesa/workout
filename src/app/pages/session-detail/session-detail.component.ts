@@ -3,6 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StorageService, LastPerformance } from '../../services/storage.service';
 import { SessionContextService } from '../../services/session-context.service';
+import { BodyMapComponent } from '../../components/body-map/body-map.component';
+import {
+  formatVolume as formaterVolume,
+  intensitesZones as calculerIntensites,
+  volumeMax as calculerVolumeMax,
+  volumesZones as calculerVolumesZones,
+  zonesTravaillees as calculerZonesTravaillees,
+} from '../../utils/zones';
 import {
   DIFFICULTE_LABELS,
   Difficulte,
@@ -11,13 +19,15 @@ import {
   ExerciseType,
   SessionLog,
   SetRow,
+  Zone,
+  ZONE_LABELS,
   exerciseTypeLabel,
 } from '../../models/fitness.model';
 
 @Component({
   selector: 'app-session-detail',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, BodyMapComponent],
   templateUrl: './session-detail.component.html',
   styleUrl: './session-detail.component.scss',
 })
@@ -126,6 +136,44 @@ export class SessionDetailComponent implements OnDestroy {
         s.dureeMin !== null ||
         s.dureeSec !== null,
     );
+  }
+
+  aDesExercicesFaits(): boolean {
+    return this.session?.exercices.some((ex) => this.isDone(ex)) ?? false;
+  }
+
+  zonesTravaillees(): Zone[] {
+    return this.session
+      ? calculerZonesTravaillees([this.session], this.storage.exercices())
+      : [];
+  }
+
+  zoneLabel(zone: Zone): string {
+    return ZONE_LABELS[zone];
+  }
+
+  private volumes(): Map<Zone, number> {
+    return this.session
+      ? calculerVolumesZones([this.session], this.storage.exercices())
+      : new Map();
+  }
+
+  volumeZone(zone: Zone): number | null {
+    return this.volumes().get(zone) ?? null;
+  }
+
+  /** Volume le plus élevé parmi les zones de la séance. */
+  volumeMaxSeance(): number {
+    return calculerVolumeMax(this.volumes());
+  }
+
+  /** Intensité 0..1 par zone : volume de la zone / volume max de la séance. */
+  intensitesZones(): Partial<Record<Zone, number>> {
+    return calculerIntensites(this.volumes());
+  }
+
+  formatVolume(kg: number): string {
+    return formaterVolume(kg);
   }
 
   dernierePerf(ex: ExerciseLog): LastPerformance | null {
