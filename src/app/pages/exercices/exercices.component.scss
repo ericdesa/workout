@@ -45,15 +45,19 @@
   border-bottom: none;
 }
 
-.ex-main {
+.ex-info {
   flex: 1;
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
 }
 
 .ex-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   text-decoration: none;
   border-radius: 6px;
   padding: 4px 6px;
@@ -77,6 +81,71 @@
   color: var(--text-muted);
   font-size: 18px;
   line-height: 1;
+}
+
+.zone-picker {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zone-picker-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.zone-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.zone-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.zone-option input {
+  display: none;
+}
+
+.zone-option.selected {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(79, 209, 160, 0.12);
+}
+
+.zone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-left: 0;
+}
+
+.zone-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.edit-row .zone-picker {
+  flex-basis: 100%;
 }
 
 .recent {

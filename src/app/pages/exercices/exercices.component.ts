@@ -2,12 +2,19 @@ import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StorageService } from '../../services/storage.service';
-import { Exercise, ExerciseType } from '../../models/fitness.model';
+import {
+  Exercise,
+  ExerciseType,
+  Zone,
+  ZONES,
+  ZONE_LABELS,
+} from '../../models/fitness.model';
 
 interface EditingRow {
   id: string;
   nom: string;
   type: ExerciseType;
+  zones: Zone[];
 }
 
 @Component({
@@ -52,19 +59,39 @@ export class ExercicesComponent {
 
   newNom = '';
   newType: ExerciseType = 'musculation';
+  newZones: Zone[] = [];
+  readonly zones = ZONES;
   editing = signal<EditingRow | null>(null);
   saving = signal(false);
   message = signal<string | null>(null);
 
   constructor(private storage: StorageService) {}
 
+  zoneLabel(zone: Zone): string {
+    return ZONE_LABELS[zone];
+  }
+
+  toggleZone(target: Zone[], zone: Zone): void {
+    const index = target.indexOf(zone);
+    if (index >= 0) {
+      target.splice(index, 1);
+    } else {
+      target.push(zone);
+    }
+  }
+
   async ajouter(): Promise<void> {
     const nom = this.newNom.trim();
     if (!nom) return;
     this.saving.set(true);
     try {
-      await this.storage.addExercice({ nom, type: this.newType });
+      await this.storage.addExercice({
+        nom,
+        type: this.newType,
+        zones: [...this.newZones],
+      });
       this.newNom = '';
+      this.newZones = [];
       this.message.set('Exercice ajouté.');
     } catch (e: any) {
       this.message.set('Erreur : ' + (e.message ?? e));
@@ -74,7 +101,12 @@ export class ExercicesComponent {
   }
 
   startEdit(ex: Exercise): void {
-    this.editing.set({ id: ex.id, nom: ex.nom, type: ex.type });
+    this.editing.set({
+      id: ex.id,
+      nom: ex.nom,
+      type: ex.type,
+      zones: [...ex.zones],
+    });
   }
 
   annulerEdit(): void {
@@ -86,7 +118,12 @@ export class ExercicesComponent {
     if (!e) return;
     this.saving.set(true);
     try {
-      await this.storage.updateExercice({ id: e.id, nom: e.nom.trim() || e.nom, type: e.type });
+      await this.storage.updateExercice({
+        id: e.id,
+        nom: e.nom.trim() || e.nom,
+        type: e.type,
+        zones: [...e.zones],
+      });
       this.editing.set(null);
       this.message.set('Exercice enregistré.');
     } catch (err: any) {

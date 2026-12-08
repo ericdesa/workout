@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import { Exercise, ExerciseLog, SessionLog } from '../models/fitness.model';
-import { EXERCICES_INITIAUX } from '../data/exercices';
+import { Exercise, ExerciseLog, SessionLog, Zone, ZONES } from '../models/fitness.model';
+import { EXERCICES_INITIAUX, zonesParDefaut } from '../data/exercices';
 import { SupabaseService } from './supabase.service';
 import { AuthService } from './auth.service';
 
@@ -8,6 +8,14 @@ export interface LastPerformance {
   date: string;
   log: ExerciseLog;
   ago: number; // nombre de séances écoulées depuis
+}
+
+function zonesValides(value: unknown): Zone[] | null {
+  if (!Array.isArray(value)) return null;
+  const valides = new Set<string>(ZONES);
+  return value.filter(
+    (z): z is Zone => typeof z === 'string' && valides.has(z),
+  );
 }
 
 @Injectable({ providedIn: 'root' })
@@ -52,7 +60,8 @@ export class StorageService {
     let list: Exercise[] = (data ?? []).map((row: any) => ({
       id: row.id,
       nom: row.nom,
-      type: row.type
+      type: row.type,
+      zones: zonesValides(row.zones) ?? zonesParDefaut(row.nom),
     }));
     if (list.length === 0) {
       await this.seedExercices();
@@ -67,23 +76,28 @@ export class StorageService {
       user_id: this.uid(),
       nom: e.nom,
       type: e.type,
+      zones: e.zones,
       created_at: new Date().toISOString()
     }));
     const { error } = await this.supabase.client.from('exercices').insert(rows);
     if (error) throw error;
   }
 
-  async addExercice(ex: Pick<Exercise, 'nom' | 'type'>): Promise<Exercise> {
+  async addExercice(
+    ex: Pick<Exercise, 'nom' | 'type'> & { zones?: Zone[] },
+  ): Promise<Exercise> {
+    const zones = ex.zones ?? zonesParDefaut(ex.nom);
     const id = 'ex-' + crypto.randomUUID().slice(0, 12);
     const { error } = await this.supabase.client.from('exercices').insert({
       id,
       user_id: this.uid(),
       nom: ex.nom,
       type: ex.type,
+      zones,
       created_at: new Date().toISOString()
     });
     if (error) throw error;
-    const created: Exercise = { id, nom: ex.nom, type: ex.type };
+    const created: Exercise = { id, nom: ex.nom, type: ex.type, zones };
     this.exercices.set([...this.exercices(), created]);
     return created;
   }
@@ -91,7 +105,7 @@ export class StorageService {
   async updateExercice(ex: Exercise): Promise<void> {
     const { error } = await this.supabase.client
       .from('exercices')
-      .update({ nom: ex.nom, type: ex.type })
+      .update({ nom: ex.nom, type: ex.type, zones: ex.zones })
       .eq('id', ex.id)
       .eq('user_id', this.uid());
     if (error) throw error;

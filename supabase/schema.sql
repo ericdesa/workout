@@ -6,8 +6,15 @@ create table if not exists public.exercices (
   user_id uuid not null references auth.users(id) on delete cascade,
   nom text not null,
   type text not null check (type in ('musculation', 'cardio', 'yoga')),
+  zones jsonb,
   created_at timestamptz not null default now()
 );
+
+-- Zones du corps entraînées par l'exercice (tableau JSON de clés).
+-- Nullable : les lignes existantes sans zones reçoivent des valeurs par
+-- défaut côté application selon le nom de l'exercice.
+alter table public.exercices
+  add column if not exists zones jsonb;
 
 -- Migrer la contrainte pour accepter 'yoga' sur les tables existantes
 alter table public.exercices

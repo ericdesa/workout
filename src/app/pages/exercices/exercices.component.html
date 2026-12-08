@@ -24,6 +24,21 @@
       Ajouter
     </button>
   </div>
+  <div class="zone-picker">
+    <span class="zone-picker-label">Zones entraînées</span>
+    <div class="zone-options">
+      @for (z of zones; track z) {
+        <label class="zone-option" [class.selected]="newZones.includes(z)">
+          <input
+            type="checkbox"
+            [checked]="newZones.includes(z)"
+            (change)="toggleZone(newZones, z)"
+          />
+          {{ zoneLabel(z) }}
+        </label>
+      }
+    </div>
+  </div>
 </div>
 
 <div class="card">
@@ -49,6 +64,24 @@
               <option value="cardio">Cardio</option>
               <option value="yoga">Yoga</option>
             </select>
+            <div class="zone-picker">
+              <span class="zone-picker-label">Zones entraînées</span>
+              <div class="zone-options">
+                @for (z of zones; track z) {
+                  <label
+                    class="zone-option"
+                    [class.selected]="editing()!.zones.includes(z)"
+                  >
+                    <input
+                      type="checkbox"
+                      [checked]="editing()!.zones.includes(z)"
+                      (change)="toggleZone(editing()!.zones, z)"
+                    />
+                    {{ zoneLabel(z) }}
+                  </label>
+                }
+              </div>
+            </div>
             <div class="row-actions">
               <button
                 type="button"
@@ -64,10 +97,23 @@
             </div>
           </div>
         } @else {
-          <a class="ex-main ex-link" [routerLink]="['/exercice', ex.id]" title="Voir l'historique de cet exercice">
-            <span class="ex-nom">{{ ex.nom }}</span>
-            <span class="detail-arrow">›</span>
-          </a>
+          <div class="ex-info">
+            <a
+              class="ex-link"
+              [routerLink]="['/exercice', ex.id]"
+              title="Voir l'historique de cet exercice"
+            >
+              <span class="ex-nom">{{ ex.nom }}</span>
+              <span class="detail-arrow">›</span>
+            </a>
+            @if (ex.zones.length) {
+              <div class="zone-chips">
+                @for (z of ex.zones; track z) {
+                  <span class="zone-chip">{{ zoneLabel(z) }}</span>
+                }
+              </div>
+            }
+          </div>
           <span class="recent" [title]="derniersIndicateurs()[ex.id].dates">
             {{ derniersIndicateurs()[ex.id].emojis }}
           </span>

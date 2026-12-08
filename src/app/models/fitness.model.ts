@@ -8,10 +8,45 @@ export function exerciseTypeLabel(type: ExerciseType): string {
   }
 }
 
+export const ZONES = [
+  'pectoraux',
+  'dos',
+  'epaules',
+  'biceps',
+  'triceps',
+  'avant-bras',
+  'abdominaux',
+  'fessiers',
+  'quadriceps',
+  'ischio-jambiers',
+  'mollets',
+  'adducteurs',
+  'abducteurs',
+] as const;
+
+export type Zone = (typeof ZONES)[number];
+
+export const ZONE_LABELS: Record<Zone, string> = {
+  pectoraux: 'Pectoraux',
+  dos: 'Dos',
+  epaules: 'Épaules',
+  biceps: 'Biceps',
+  triceps: 'Triceps',
+  'avant-bras': 'Avant-bras',
+  abdominaux: 'Abdominaux',
+  fessiers: 'Fessiers',
+  quadriceps: 'Quadriceps',
+  'ischio-jambiers': 'Ischio-jambiers',
+  mollets: 'Mollets',
+  adducteurs: 'Adducteurs',
+  abducteurs: 'Abducteurs',
+};
+
 export interface Exercise {
   id: string;
   nom: string;
   type: ExerciseType;
+  zones: Zone[];
 }
 
 export type Difficulte = 'facile' | 'correct' | 'difficile' | 'tres_difficile';
