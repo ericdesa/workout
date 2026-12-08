@@ -31,6 +31,11 @@
   pointer-events: none;
 }
 
+.session-title .title .count {
+  font-weight: 500;
+  color: #fff;
+}
+
 .session-title .subtitle {
   font-size: 11px;
   color: var(--text-muted);

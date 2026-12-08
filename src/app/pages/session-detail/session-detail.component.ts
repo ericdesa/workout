@@ -72,6 +72,7 @@ export class SessionDetailComponent implements OnDestroy {
             this.scheduleAutoSave();
           });
           this.sessionContext.setDate(session.date);
+          this.updateExerciceCount();
         });
       } else {
         this.initialized = true;
@@ -91,8 +92,16 @@ export class SessionDetailComponent implements OnDestroy {
   scheduleAutoSave(): void {
     this.hasChanges = true;
     this.saveStatus = 'idle';
+    this.updateExerciceCount();
     if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
     this.autoSaveTimer = setTimeout(() => this.performAutoSave(), 2000);
+  }
+
+  private updateExerciceCount(): void {
+    const count = this.session
+      ? this.session.exercices.filter((ex) => this.isDone(ex)).length
+      : null;
+    this.sessionContext.setExerciceCount(count);
   }
 
   private async performAutoSave(): Promise<void> {
