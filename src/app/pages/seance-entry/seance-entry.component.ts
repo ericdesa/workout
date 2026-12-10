@@ -158,14 +158,17 @@ export class SeanceEntryComponent implements OnDestroy {
     const ex = this.storage.exercices().find((e) => e.id === this.selectedToAdd);
     if (!ex) return;
     const dernier = this.storage.getLastPerformance(ex.id, this.sessionId);
-    const dernierSet = dernier?.log.sets.find((s) => this.setIsFilled(s));
+    const setsPrecedents = (dernier?.log.sets ?? []).filter((s) => this.setIsFilled(s));
     this.rows.push({
       exerciceId: ex.id,
       exerciceNom: ex.nom,
       type: ex.type,
       dernier,
       position: ex.type === 'yoga' ? null : (dernier?.log.position ?? null),
-      sets: [{ ...(dernierSet ?? { kg: null, reps: null, distance: null, dureeMin: null, dureeSec: null }) }],
+      sets:
+        setsPrecedents.length > 0
+          ? setsPrecedents.map((s) => ({ ...s }))
+          : [{ kg: null, reps: null, distance: null, dureeMin: null, dureeSec: null }],
       difficulte: dernier?.log.difficulte ?? null,
       commentaire: ''
     });

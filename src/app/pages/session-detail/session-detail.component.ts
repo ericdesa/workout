@@ -299,30 +299,24 @@ export class SessionDetailComponent implements OnDestroy {
       .find((e) => e.id === this.selectedToAdd);
     if (!ex) return;
     const dernier = this.storage.getLastPerformance(ex.id, this.session!.id, this.session!.date);
-    const dernierSet = dernier?.log.sets.find(
-      (s) =>
-        s.kg !== null ||
-        s.reps !== null ||
-        s.distance !== null ||
-        s.dureeMin !== null ||
-        s.dureeSec !== null,
-    );
+    const setsPrecedents = (dernier?.log.sets ?? []).filter((s) => this.setIsFilled(s));
     this.session!.exercices.push({
       exerciceId: ex.id,
       exerciceNom: ex.nom,
       type: ex.type,
       position: ex.type === 'yoga' ? null : (dernier?.log.position ?? null),
-      sets: [
-        dernierSet
-          ? { ...dernierSet }
-          : {
-              kg: null,
-              reps: null,
-              distance: null,
-              dureeMin: null,
-              dureeSec: null,
-            },
-      ],
+      sets:
+        setsPrecedents.length > 0
+          ? setsPrecedents.map((s) => ({ ...s }))
+          : [
+              {
+                kg: null,
+                reps: null,
+                distance: null,
+                dureeMin: null,
+                dureeSec: null,
+              },
+            ],
       difficulte: dernier?.log.difficulte ?? null,
       commentaire: '',
     });
