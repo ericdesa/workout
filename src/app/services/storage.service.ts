@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Exercise, ExerciseLog, SessionLog, Zone, ZONES } from '../models/fitness.model';
+import { Exercise, ExerciseLog, ExerciseType, SessionLog, Zone, ZONES } from '../models/fitness.model';
 import { EXERCICES_INITIAUX, zonesParDefaut } from '../data/exercices';
 import { SupabaseService } from './supabase.service';
 import { AuthService } from './auth.service';
@@ -103,6 +103,7 @@ export class StorageService {
   }
 
   async updateExercice(ex: Exercise): Promise<void> {
+    const previous = this.exercices().find((e) => e.id === ex.id);
     const { error } = await this.supabase.client
       .from('exercices')
       .update({ nom: ex.nom, type: ex.type, zones: ex.zones })
@@ -110,6 +111,58 @@ export class StorageService {
       .eq('user_id', this.uid());
     if (error) throw error;
     this.exercices.set(this.exercices().map((e) => (e.id === ex.id ? ex : e)));
+    if (previous && previous.type !== ex.type) {
+      await this.syncTypeInSessions(ex.id, ex.type);
+    }
+  }
+
+  /** Réaffecte une réalisation d'une séance à un autre exercice. */
+  async reassignExerciseInSession(
+    sessionId: string,
+    fromExerciceId: string,
+    toExerciceId: string,
+  ): Promise<void> {
+    if (fromExerciceId === toExerciceId) return;
+    const target = this.exercices().find((e) => e.id === toExerciceId);
+    const session = this.sessions().find((s) => s.id === sessionId);
+    if (!target || !session) return;
+    if (session.exercices.some((e) => e.exerciceId === toExerciceId)) {
+      throw new Error('Cet exercice est déjà présent dans la séance.');
+    }
+    const updated: SessionLog = {
+      ...session,
+      exercices: session.exercices.map((log) =>
+        log.exerciceId === fromExerciceId
+          ? {
+              ...log,
+              exerciceId: target.id,
+              exerciceNom: target.nom,
+              type: target.type,
+            }
+          : log,
+      ),
+    };
+    await this.saveSession(updated);
+  }
+
+  /** Aligne le type enregistré dans les séances sur celui du catalogue. */
+  private async syncTypeInSessions(
+    exerciceId: string,
+    type: ExerciseType,
+  ): Promise<void> {
+    const sessions = this.sessions().filter((session) =>
+      session.exercices.some(
+        (e) => e.exerciceId === exerciceId && e.type !== type,
+      ),
+    );
+    for (const session of sessions) {
+      await this.saveSession({
+        ...session,
+        exercices: session.exercices.map((e) =>
+          e.exerciceId === exerciceId ? { ...e, type } : e,
+        ),
+      });
+    }
   }
 
   async deleteExercice(id: string): Promise<void> {

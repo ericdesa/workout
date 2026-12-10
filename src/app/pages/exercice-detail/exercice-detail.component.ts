@@ -1,16 +1,19 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ContributionGraphComponent } from '../../components/contribution-graph/contribution-graph.component';
 import { BodyMapComponent } from '../../components/body-map/body-map.component';
 import {
   DIFFICULTE_LABELS,
   Difficulte,
+  Exercise,
   ExerciseLog,
   ExerciseType,
   SessionLog,
   SetRow,
   Zone,
+  ZONES,
   ZONE_LABELS,
   exerciseTypeLabel,
 } from '../../models/fitness.model';
@@ -25,12 +28,13 @@ interface Realisation {
 @Component({
   selector: 'app-exercice-detail',
   standalone: true,
-  imports: [DatePipe, RouterLink, ContributionGraphComponent, BodyMapComponent],
+  imports: [DatePipe, RouterLink, FormsModule, ContributionGraphComponent, BodyMapComponent],
   templateUrl: './exercice-detail.component.html',
   styleUrl: './exercice-detail.component.scss',
 })
 export class ExerciceDetailComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly storage = inject(StorageService);
   private readonly from = this.route.snapshot.queryParamMap.get('from');
   readonly exerciceId = this.route.snapshot.paramMap.get('id')!;
@@ -45,6 +49,16 @@ export class ExerciceDetailComponent {
   readonly exercice = computed(
     () => this.storage.exercices().find((e) => e.id === this.exerciceId) ?? null,
   );
+
+  readonly zones = ZONES;
+  readonly editing = signal<{
+    nom: string;
+    type: ExerciseType;
+    zones: Zone[];
+  } | null>(null);
+  readonly saving = signal(false);
+  readonly message = signal<string | null>(null);
+  readonly historyMessage = signal<string | null>(null);
 
   readonly realisations = computed<Realisation[]>(() =>
     this.storage
@@ -84,6 +98,91 @@ export class ExerciceDetailComponent {
 
   zoneLabel(zone: Zone): string {
     return ZONE_LABELS[zone];
+  }
+
+  startEdit(): void {
+    const ex = this.exercice();
+    if (!ex) return;
+    this.message.set(null);
+    this.editing.set({
+      nom: ex.nom,
+      type: ex.type,
+      zones: [...ex.zones],
+    });
+  }
+
+  annulerEdit(): void {
+    this.editing.set(null);
+  }
+
+  toggleZone(target: Zone[], zone: Zone): void {
+    const index = target.indexOf(zone);
+    if (index >= 0) {
+      target.splice(index, 1);
+    } else {
+      target.push(zone);
+    }
+  }
+
+  async saveEdit(): Promise<void> {
+    const e = this.editing();
+    const ex = this.exercice();
+    if (!e || !ex) return;
+    const nom = e.nom.trim();
+    if (!nom) return;
+    this.saving.set(true);
+    try {
+      await this.storage.updateExercice({
+        id: ex.id,
+        nom,
+        type: e.type,
+        zones: [...e.zones],
+      });
+      this.editing.set(null);
+      this.message.set('Exercice enregistré.');
+    } catch (err: any) {
+      this.message.set('Erreur : ' + (err.message ?? err));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  ouvrirRealisation(event: Event, sessionId: string): void {
+    const target = event.target as HTMLElement;
+    if (target.closest('select, option, button, a, input')) return;
+    this.router.navigate(['/session', sessionId], {
+      queryParams: { focus: this.exerciceId },
+    });
+  }
+
+  /** Exercices sélectionnables pour réaffecter une réalisation. */
+  exercicesDisponibles(realisation: Realisation): Exercise[] {
+    const session = this.storage
+      .sessions()
+      .find((s) => s.id === realisation.sessionId);
+    const utilises = new Set(session?.exercices.map((e) => e.exerciceId));
+    return [...this.storage.exercices()]
+      .filter(
+        (e) => e.id === realisation.log.exerciceId || !utilises.has(e.id),
+      )
+      .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  }
+
+  async changerExercice(
+    realisation: Realisation,
+    exerciceId: string,
+  ): Promise<void> {
+    if (exerciceId === realisation.log.exerciceId) return;
+    try {
+      await this.storage.reassignExerciseInSession(
+        realisation.sessionId,
+        this.exerciceId,
+        exerciceId,
+      );
+      this.historyMessage.set('Exercice de la séance mis à jour.');
+    } catch (err: any) {
+      this.historyMessage.set('Erreur : ' + (err.message ?? err));
+    }
   }
 
   formatSet(set: SetRow, type: ExerciseType): string {

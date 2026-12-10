@@ -6,7 +6,14 @@
     >{{ backLabel }}</a
   >
   @if (exercice(); as ex) {
-    <h1>{{ ex.nom }}</h1>
+    <div class="title-row">
+      <h1>{{ ex.nom }}</h1>
+      @if (!editing()) {
+        <button type="button" class="btn" (click)="startEdit()">
+          Modifier
+        </button>
+      }
+    </div>
     <p class="muted">
       {{ typeLabel(ex.type) }} · {{ realisations().length }} séance(s)
     </p>
@@ -16,6 +23,58 @@
 </div>
 
 @if (exercice(); as ex) {
+  @if (editing(); as e) {
+    <div class="card edit-card">
+      <h3>Modifier l'exercice</h3>
+      <div class="edit-fields">
+        <label class="edit-field">
+          <span>Nom</span>
+          <input type="text" [(ngModel)]="e.nom" placeholder="Nom de l'exercice" />
+        </label>
+        <label class="edit-field">
+          <span>Type</span>
+          <select [(ngModel)]="e.type">
+            <option value="musculation">Musculation</option>
+            <option value="cardio">Cardio</option>
+            <option value="yoga">Yoga</option>
+          </select>
+        </label>
+      </div>
+      <div class="zone-picker">
+        <span class="zone-picker-label">Zones entraînées</span>
+        <div class="zone-options">
+          @for (z of zones; track z) {
+            <label class="zone-option" [class.selected]="e.zones.includes(z)">
+              <input
+                type="checkbox"
+                [checked]="e.zones.includes(z)"
+                (change)="toggleZone(e.zones, z)"
+              />
+              {{ zoneLabel(z) }}
+            </label>
+          }
+        </div>
+      </div>
+      <div class="edit-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="saveEdit()"
+          [disabled]="saving() || !e.nom.trim()"
+        >
+          Enregistrer
+        </button>
+        <button type="button" class="btn" (click)="annulerEdit()">
+          Annuler
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (message()) {
+    <p class="message">{{ message() }}</p>
+  }
+
   @if (ex.zones.length) {
     <div class="card">
       <h3>Zones ciblées</h3>
@@ -36,18 +95,37 @@
   <div class="card">
     <h3>Détail des exercices réalisés</h3>
 
+    @if (historyMessage()) {
+      <p class="message">{{ historyMessage() }}</p>
+    }
+
     @if (!realisations().length) {
       <p class="empty-state">Aucune séance enregistrée pour cet exercice.</p>
     }
 
     @for (r of realisations(); track r.sessionId) {
-      <a
+      <div
         class="realisation"
-        [routerLink]="['/session', r.sessionId]"
-        [queryParams]="{ focus: exerciceId }"
+        role="link"
+        tabindex="0"
+        (click)="ouvrirRealisation($event, r.sessionId)"
+        (keydown.enter)="ouvrirRealisation($event, r.sessionId)"
       >
         <div class="realisation-head">
           <strong>{{ r.date | date: "EEEE d MMMM y" : "" : "fr-FR" }}</strong>
+          <select
+            class="realisation-exercise"
+            title="Changer l'exercice associé à cette séance"
+            aria-label="Exercice associé à cette séance"
+            [ngModel]="r.log.exerciceId"
+            (ngModelChange)="changerExercice(r, $event)"
+            (click)="$event.stopPropagation()"
+            (keydown)="$event.stopPropagation()"
+          >
+            @for (ex of exercicesDisponibles(r); track ex.id) {
+              <option [value]="ex.id">{{ ex.nom }}</option>
+            }
+          </select>
           @if (r.log.difficulte) {
             <span [class]="'pill pill-' + r.log.difficulte">
               {{ difficulteLabel(r.log.difficulte) }}
@@ -73,7 +151,7 @@
         @if (r.log.commentaire) {
           <p class="comment">💬 {{ r.log.commentaire }}</p>
         }
-      </a>
+      </div>
     }
   </div>
 }
