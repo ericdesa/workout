@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StorageService, LastPerformance } from '../../services/storage.service';
 import { SessionContextService } from '../../services/session-context.service';
 import { BodyMapComponent } from '../../components/body-map/body-map.component';
+import { AutoResizeDirective } from '../../directives/auto-resize.directive';
 import {
   formatVolume as formaterVolume,
   intensitesZones as calculerIntensites,
@@ -27,7 +28,7 @@ import {
 @Component({
   selector: 'app-session-detail',
   standalone: true,
-  imports: [FormsModule, RouterLink, BodyMapComponent],
+  imports: [FormsModule, RouterLink, BodyMapComponent, AutoResizeDirective],
   templateUrl: './session-detail.component.html',
   styleUrl: './session-detail.component.scss',
 })

@@ -227,13 +227,14 @@
           </select>
         </label>
       </div>
-      <input
-        type="text"
+      <textarea
+        rows="1"
         class="comment-input"
+        appAutoResize
         [(ngModel)]="ex.commentaire"
         (ngModelChange)="scheduleAutoSave()"
         placeholder="Commentaire"
-      />
+      ></textarea>
     </div>
   }
 

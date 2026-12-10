@@ -241,6 +241,10 @@
 .comment-input {
   width: 100%;
   margin-top: 10px;
+  min-height: 44px;
+  line-height: 1.4;
+  resize: none;
+  overflow-y: hidden;
 }
 
 textarea {
