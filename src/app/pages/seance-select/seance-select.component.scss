@@ -35,6 +35,54 @@
 
 .session-list {
   margin-top: 6px;
+  overflow-x: auto;
+}
+
+.sessions-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.sessions-table th {
+  padding: 0 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sessions-table td {
+  padding: 12px 4px;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.sessions-table tbody tr {
+  cursor: pointer;
+}
+
+.sessions-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.sessions-table .date {
+  text-transform: capitalize;
+  color: var(--text);
+}
+
+.sessions-table .date a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.sessions-table .col-num {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text-muted);
 }
 
 .zones-card {
@@ -60,21 +108,12 @@
   border-radius: 8px;
 }
 
-.session-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--text);
-  padding: 12px 4px;
-  border-top: 1px solid var(--border);
-}
-
-.session-item:first-of-type {
-  border-top: none;
-}
-
-.session-item .date {
-  text-transform: capitalize;
-  flex: 1;
+.session-metric {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
 }

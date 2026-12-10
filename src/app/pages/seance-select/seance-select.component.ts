@@ -4,11 +4,14 @@ import { Router, RouterLink } from '@angular/router';
 import { StorageService } from '../../services/storage.service';
 import { ContributionGraphComponent } from '../../components/contribution-graph/contribution-graph.component';
 import { BodyMapComponent } from '../../components/body-map/body-map.component';
-import { ExerciseType, Zone, ZONE_LABELS } from '../../models/fitness.model';
+import { ExerciseType, SessionLog, Zone, ZONE_LABELS } from '../../models/fitness.model';
 import {
+  distanceSeance as calculerDistanceSeance,
+  formatDistance as formaterDistance,
   formatVolume as formaterVolume,
   intensitesZones as calculerIntensites,
   volumeMax as calculerVolumeMax,
+  volumeSeance as calculerVolumeSeance,
   volumesZones as calculerVolumesZones,
   zonesTravaillees as calculerZonesTravaillees,
 } from '../../utils/zones';
@@ -44,6 +47,16 @@ export class SeanceSelectComponent {
 
   readonly volumeMax = computed(() => calculerVolumeMax(this.volumes()));
 
+  /** L'historique contient-il au moins une séance avec du volume soulevé ? */
+  readonly afficherVolume = computed(() =>
+    this.sessions().some((s) => calculerVolumeSeance(s) > 0),
+  );
+
+  /** L'historique contient-il au moins une séance avec de la distance ? */
+  readonly afficherDistance = computed(() =>
+    this.sessions().some((s) => calculerDistanceSeance(s) > 0),
+  );
+
   readonly datesByType = computed(() => {
     const map = new Map<string, ExerciseType[]>();
     for (const s of this.sessions()) {
@@ -72,8 +85,25 @@ export class SeanceSelectComponent {
     return formaterVolume(kg);
   }
 
+  volumeSeance(session: SessionLog): number {
+    return calculerVolumeSeance(session);
+  }
+
+  distanceSeance(session: SessionLog): number {
+    return calculerDistanceSeance(session);
+  }
+
+  formatDistance(metres: number): string {
+    return formaterDistance(metres);
+  }
+
   nouvelleSeance(): void {
     this.router.navigate(['/seance']);
+  }
+
+  ouvrirSeance(event: MouseEvent, id: string): void {
+    if ((event.target as HTMLElement).closest('a')) return;
+    this.router.navigate(['/session', id]);
   }
 
   dateLongue(iso: string): string {

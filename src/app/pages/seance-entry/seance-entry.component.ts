@@ -167,7 +167,13 @@ export class SeanceEntryComponent implements OnDestroy {
       position: ex.type === 'yoga' ? null : (dernier?.log.position ?? null),
       sets:
         setsPrecedents.length > 0
-          ? setsPrecedents.map((s) => ({ ...s }))
+          ? setsPrecedents.map((s) => ({
+              kg: s.kg ?? null,
+              reps: s.reps ?? null,
+              distance: s.distance ?? null,
+              dureeMin: s.dureeMin ?? null,
+              dureeSec: s.dureeSec ?? null,
+            }))
           : [{ kg: null, reps: null, distance: null, dureeMin: null, dureeSec: null }],
       difficulte: dernier?.log.difficulte ?? null,
       commentaire: ''

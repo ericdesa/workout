@@ -21,8 +21,28 @@ export function isLogDone(log: ExerciseLog): boolean {
 export function volumeLog(log: ExerciseLog): number {
   let total = 0;
   for (const set of log.sets) {
-    if (set.kg === null || set.reps === null) continue;
+    if (set.kg == null || set.reps == null) continue;
     total += set.kg * set.reps;
+  }
+  return total;
+}
+
+/** Somme des poids soulevés (kg × reps) pour une séance. */
+export function volumeSeance(session: SessionLog): number {
+  return session.exercices.reduce((total, log) => total + volumeLog(log), 0);
+}
+
+/** Distance totale parcourue (en mètres) pour une séance. */
+export function distanceSeance(session: SessionLog): number {
+  let total = 0;
+  for (const log of session.exercices) {
+    // Certaines séries anciennes n'ont pas de propriété `distance` du tout.
+    const fromSets = log.sets.reduce((sum, set) => sum + (set.distance ?? 0), 0);
+    const hasSetDistance = log.sets.some((set) => set.distance != null);
+    // Ancien format : la distance du cardio était stockée sur l'exercice.
+    const legacy = (log as ExerciseLog & { distance?: number | null }).distance;
+    total +=
+      !hasSetDistance && typeof legacy === 'number' ? legacy : fromSets;
   }
   return total;
 }
@@ -88,4 +108,12 @@ export function zonesTravaillees(
 
 export function formatVolume(kg: number): string {
   return Math.round(kg).toLocaleString('fr-FR');
+}
+
+/** Formate une distance en mètres pour un affichage en kilomètres. */
+export function formatDistance(metres: number): string {
+  return (metres / 1000).toLocaleString('fr-FR', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
 }
